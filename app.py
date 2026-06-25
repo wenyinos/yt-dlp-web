@@ -233,6 +233,14 @@ def index():
     return render_template('index.html')
 
 
+@app.route('/favicon.svg')
+def favicon():
+    return send_file(
+        os.path.join(BASE_DIR, 'templates', 'favicon.svg'),
+        mimetype='image/svg+xml'
+    )
+
+
 @app.route('/api/status')
 def get_status():
     """获取 yt-dlp 状态"""
