@@ -1,0 +1,7 @@
+yt-dlp*
+downloads/
+venv/
+cookies/
+tasks.json
+__pycache__/
+*.pyc

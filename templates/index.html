@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yt-dlp Web 下载器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            border-bottom-color: transparent;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder {
+            color: #666;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        select option {
+            background: #1a1a3e;
+            color: #fff;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 239, 125, 0.3);
+        }
+
+        .btn-success:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .video-info {
+            display: none;
+        }
+
+        .video-info.show {
+            display: block;
+        }
+
+        .video-header {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .video-thumbnail {
+            width: 280px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-details h3 {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .video-details p {
+            color: #888;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .video-stats span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .format-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .format-table th {
+            padding: 14px 16px;
+            text-align: left;
+            background: rgba(102, 126, 234, 0.2);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .format-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .format-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .format-radio {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: rgba(56, 239, 125, 0.15);
+            color: #38ef7d;
+            border: 1px solid rgba(56, 239, 125, 0.3);
+        }
+
+        .message.error {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+
+        .file-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .file-item a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .file-item a:hover {
+            text-decoration: underline;
+        }
+
+        .file-size {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        /* Cookies 上传区域 */
+        .upload-area {
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .cookies-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .cookie-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .cookie-tag.selected {
+            background: rgba(102, 126, 234, 0.5);
+            border: 1px solid #667eea;
+        }
+
+        /* 终端输出 */
+        .terminal {
+            background: #0d1117;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .terminal-header span {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .terminal-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dots span:nth-child(1) { background: #ff5f56; }
+        .terminal-dots span:nth-child(2) { background: #ffbd2e; }
+        .terminal-dots span:nth-child(3) { background: #27c93f; }
+
+        .terminal-body {
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .terminal-line {
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .terminal-line.info {
+            color: #58a6ff;
+        }
+
+        .terminal-line.success {
+            color: #3fb950;
+        }
+
+        .terminal-line.error {
+            color: #f85149;
+        }
+
+        .terminal-line.warning {
+            color: #d29922;
+        }
+
+        .terminal-line.progress {
+            color: #8b949e;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        /* 播放列表样式 */
+        .playlist-header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .playlist-header p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .playlist-entries {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .playlist-item.selected {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .playlist-item-thumb {
+            width: 120px;
+            height: 68px;
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .playlist-item-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .playlist-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .playlist-item-title {
+            font-size: 0.95rem;
+            color: #fff;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .playlist-item-duration {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .playlist-item-index {
+            width: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #555;
+            font-size: 0.85rem;
+            padding-bottom: 20px;
+        }
+
+        .footer-links {
+            margin-top: 10px;
+        }
+
+        .footer-links a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #8b9cf7;
+            text-decoration: underline;
+        }
+
+        .github-icon {
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        /* 状态栏样式 */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .status-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.online {
+            background: #38ef7d;
+            box-shadow: 0 0 10px rgba(56, 239, 125, 0.5);
+        }
+
+        .status-dot.offline {
+            background: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+        }
+
+        .status-text strong {
+            color: #fff;
+        }
+
+        .status-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .status-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-error {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .status-suggestion {
+            color: #d29922;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* 语言切换按钮 */
+        .lang-switch {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px;
+            z-index: 1000;
+        }
+
+        .lang-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            background: transparent;
+            color: #888;
+            transition: all 0.3s;
+        }
+
+        .lang-btn:hover {
+            color: #fff;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .video-header {
+                flex-direction: column;
+            }
+
+            .video-thumbnail {
+                width: 100%;
+            }
+
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 语言切换 -->
+    <div class="lang-switch">
+        <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+        <button class="lang-btn" onclick="switchLang('en')">EN</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 data-i18n="title">yt-dlp Web 下载器</h1>
+            <p class="subtitle" data-i18n="subtitle">支持 YouTube 等上千个网站的视频下载</p>
+        </header>
+
+        <!-- 状态栏 -->
+        <div class="status-bar" id="statusBar">
+            <div class="status-info">
+                <div class="status-dot" id="statusDot"></div>
+                <div class="status-text" id="statusText" data-i18n="status_checking">检查中...</div>
+            </div>
+            <div class="status-meta" id="statusMeta"></div>
+        </div>
+
+        <!-- URL 输入区域 -->
+        <div class="card">
+            <h2 data-i18n="video_link">视频链接</h2>
+            <div class="form-group">
+                <input type="text" id="videoUrl" placeholder="请输入视频链接，例如 https://www.youtube.com/watch?v=...">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnGetInfo" onclick="getVideoInfo()" data-i18n="btn_get_info">获取视频信息</button>
+                <button class="btn btn-success" onclick="downloadVideo()" id="downloadBtn" disabled data-i18n="btn_download">下载视频</button>
+                <button class="btn btn-danger" onclick="cancelDownload()" id="cancelBtn" style="display: none;" data-i18n="btn_cancel">取消下载</button>
+            </div>
+        </div>
+
+        <!-- 选项设置 -->
+        <div class="card">
+            <h2 data-i18n="download_options">下载选项</h2>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('network')" data-i18n="tab_network">网络设置</div>
+                <div class="tab" onclick="switchTab('download')" data-i18n="tab_download">下载设置</div>
+                <div class="tab" onclick="switchTab('cookies')" data-i18n="tab_cookies">Cookies</div>
+                <div class="tab" onclick="switchTab('format')" data-i18n="tab_format">格式设置</div>
+                <div class="tab" onclick="switchTab('subtitle')" data-i18n="tab_subtitle">字幕设置</div>
+                <div class="tab" onclick="switchTab('postprocess')" data-i18n="tab_postprocess">后处理</div>
+                <div class="tab" onclick="switchTab('output')" data-i18n="tab_output">输出设置</div>
+            </div>
+
+            <!-- 网络设置 -->
+            <div class="tab-content active" id="tab-network">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="label_proxy">代理服务器</label>
+                        <input type="text" id="proxy" placeholder="socks5://127.0.0.1:1080 或 http://proxy:8080" onchange="saveProxy()" data-i18n-placeholder="proxy_placeholder">
+                        <div class="help-text" data-i18n="proxy_help">支持 HTTP/HTTPS/SOCKS5 代理（设置会自动保存）</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_timeout">超时时间（秒）</label>
+                        <input type="number" id="socketTimeout" placeholder="默认 30" data-i18n-placeholder="timeout_placeholder">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="label_impersonate">模拟客户端</label>
+                        <select id="impersonate">
+                            <option value="" data-i18n="opt_none">不模拟</option>
+                            <option value="chrome">Chrome</option>
+                            <option value="chrome:windows-10">Chrome (Windows 10)</option>
+                            <option value="firefox">Firefox</option>
+                            <option value="safari">Safari</option>
+                            <option value="edge">Edge</option>
+                        </select>
+                        <div class="help-text" data-i18n="impersonate_help">模拟浏览器请求，绕过某些限制</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_ip">IP 协议</label>
+                        <select id="forceIp">
+                            <option value="" data-i18n="opt_auto">自动</option>
+                            <option value="ipv4" data-i18n="opt_ipv4">强制 IPv4</option>
+                            <option value="ipv6" data-i18n="opt_ipv6">强制 IPv6</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下载设置 -->
+            <div class="tab-content" id="tab-download">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="label_concurrent">并发片段数</label>
+                        <input type="number" id="concurrentFragments" placeholder="默认 1" min="1" max="16" data-i18n-placeholder="concurrent_placeholder">
+                        <div class="help-text" data-i18n="concurrent_help">DASH/HLS 视频同时下载的片段数</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_limit_rate">限速</label>
+                        <input type="text" id="limitRate" placeholder="例如 50K 或 4.2M" data-i18n-placeholder="limit_rate_placeholder">
+                        <div class="help-text" data-i18n="limit_rate_help">最大下载速度，单位 bytes/s</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_retries">重试次数</label>
+                        <input type="number" id="retries" placeholder="默认 10" min="1" data-i18n-placeholder="retries_placeholder">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cookies 设置 -->
+            <div class="tab-content" id="tab-cookies">
+                <div class="form-group">
+                    <label data-i18n="label_upload_cookies">上传 Cookies 文件</label>
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('cookiesFile').click()">
+                        <div class="upload-icon">📁</div>
+                        <p data-i18n="upload_area_text">点击或拖拽上传 Netscape 格式的 cookies.txt 文件</p>
+                        <p class="help-text" style="margin-top: 8px;" data-i18n="upload_help">支持从浏览器导出的 cookies 文件</p>
+                    </div>
+                    <input type="file" id="cookiesFile" accept=".txt" style="display: none;" onchange="uploadCookies(this)">
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="label_cookies_list">已上传的 Cookies 文件</label>
+                    <div class="cookies-list" id="cookiesList">
+                        <span style="color: #666;" data-i18n="no_cookies">暂无 cookies 文件</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="label_browser_cookies">从浏览器加载 Cookies</label>
+                    <select id="cookiesFromBrowser">
+                        <option value="" data-i18n="opt_no_browser">不从浏览器加载</option>
+                        <option value="chrome">Chrome</option>
+                        <option value="firefox">Firefox</option>
+                        <option value="edge">Edge</option>
+                        <option value="safari">Safari</option>
+                        <option value="brave">Brave</option>
+                        <option value="opera">Opera</option>
+                        <option value="vivaldi">Vivaldi</option>
+                    </select>
+                    <div class="help-text" data-i18n="browser_cookies_help">自动从浏览器读取 cookies，需要浏览器已登录</div>
+                </div>
+            </div>
+
+            <!-- 格式设置 -->
+            <div class="tab-content" id="tab-format">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="label_format_sort">格式排序</label>
+                        <input type="text" id="formatSort" placeholder="例如 res:1080,ext:mp4:m4a" data-i18n-placeholder="format_sort_placeholder">
+                        <div class="help-text" data-i18n="format_sort_help">按字段排序格式选择</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_merge_format">合并输出格式</label>
+                        <select id="mergeOutputFormat">
+                            <option value="" data-i18n="opt_auto">自动</option>
+                            <option value="mp4">MP4</option>
+                            <option value="mkv">MKV</option>
+                            <option value="webm">WebM</option>
+                            <option value="avi">AVI</option>
+                            <option value="mov">MOV</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 字幕设置 -->
+            <div class="tab-content" id="tab-subtitle">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="writeSubs">
+                    <label for="writeSubs" data-i18n="label_write_subs">下载字幕</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="writeAutoSubs">
+                    <label for="writeAutoSubs" data-i18n="label_write_auto_subs">下载自动生成的字幕</label>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="label_sub_langs">字幕语言</label>
+                        <input type="text" id="subLangs" placeholder="例如 zh.*,en 或 all" data-i18n-placeholder="sub_langs_placeholder">
+                        <div class="help-text" data-i18n="sub_langs_help">逗号分隔的语言代码，支持正则</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="label_sub_format">字幕格式</label>
+                        <select id="subFormat">
+                            <option value="" data-i18n="opt_default">默认</option>
+                            <option value="srt">SRT</option>
+                            <option value="ass">ASS</option>
+                            <option value="vtt">VTT</option>
+                            <option value="json3">JSON3</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 后处理 -->
+            <div class="tab-content" id="tab-postprocess">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="extractAudio" onchange="toggleAudioOptions()">
+                    <label for="extractAudio" data-i18n="label_extract_audio">仅提取音频</label>
+                </div>
+                <div id="audioOptions" style="display: none; margin-left: 30px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="label_audio_format">音频格式</label>
+                            <select id="audioFormat">
+                                <option value="best" data-i18n="opt_best">最佳</option>
+                                <option value="mp3">MP3</option>
+                                <option value="aac">AAC</option>
+                                <option value="flac">FLAC</option>
+                                <option value="opus">Opus</option>
+                                <option value="vorbis">Vorbis</option>
+                                <option value="wav">WAV</option>
+                                <option value="m4a">M4A</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_audio_quality">音频质量 (0-10, 0最佳)</label>
+                            <input type="number" id="audioQuality" placeholder="默认 5" min="0" max="10" data-i18n-placeholder="audio_quality_placeholder">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label data-i18n="label_remux">重封装视频格式</label>
+                    <select id="remuxVideo">
+                        <option value="" data-i18n="opt_no_remux">不重封装</option>
+                        <option value="mp4">MP4</option>
+                        <option value="mkv">MKV</option>
+                        <option value="webm">WebM</option>
+                        <option value="avi">AVI</option>
+                        <option value="mov">MOV</option>
+                    </select>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="embedSubs">
+                    <label for="embedSubs" data-i18n="label_embed_subs">嵌入字幕到视频</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="embedThumbnail">
+                    <label for="embedThumbnail" data-i18n="label_embed_thumb">嵌入缩略图作为封面</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="embedMetadata" checked>
+                    <label for="embedMetadata" data-i18n="label_embed_meta">嵌入元数据</label>
+                </div>
+            </div>
+
+            <!-- 输出设置 -->
+            <div class="tab-content" id="tab-output">
+                <div class="form-group">
+                    <label data-i18n="label_output_template">输出文件名模板</label>
+                    <input type="text" id="outputTemplate" value="%(title)s.%(ext)s" placeholder="%(title)s.%(ext)s">
+                    <div class="help-text" data-i18n="output_template_help">可用变量: %(title)s, %(id)s, %(uploader)s, %(ext)s 等</div>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="restrictFilenames">
+                    <label for="restrictFilenames" data-i18n="label_restrict_filenames">限制文件名为 ASCII 字符</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="writeThumbnail">
+                    <label for="writeThumbnail" data-i18n="label_write_thumbnail">保存缩略图</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="writeDescription">
+                    <label for="writeDescription" data-i18n="label_write_description">保存视频描述</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="writeInfoJson">
+                    <label for="writeInfoJson" data-i18n="label_write_info_json">保存元数据 JSON</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p data-i18n="loading_text">正在获取视频信息，请稍候...</p>
+        </div>
+
+        <!-- 消息提示 -->
+        <div class="message" id="message"></div>
+
+        <!-- 视频信息 -->
+        <div class="card video-info" id="videoInfo">
+            <h2 data-i18n="video_details">视频详情</h2>
+            <div class="video-header">
+                <div class="video-thumbnail" id="thumbnailContainer"></div>
+                <div class="video-details">
+                    <h3 id="videoTitle"></h3>
+                    <p id="videoUploader"></p>
+                    <p id="videoDuration"></p>
+                    <div class="video-stats" id="videoStats">
+                        <span><span data-i18n="label_views">播放: </span><span id="viewCount">-</span></span>
+                        <span><span data-i18n="label_likes">点赞: </span><span id="likeCount">-</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 播放列表 -->
+        <div class="card" id="playlistSection" style="display: none;">
+            <h2 data-i18n="label_playlist">播放列表</h2>
+            <div class="playlist-header">
+                <p id="playlistInfo"></p>
+            </div>
+            <div class="playlist-entries" id="playlistEntries">
+            </div>
+        </div>
+
+        <!-- 格式选择 -->
+        <div class="card" id="formatSection" style="display: none;">
+            <h2 data-i18n="select_format">选择格式</h2>
+            <table class="format-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="th_select">选择</th>
+                        <th data-i18n="th_format">格式</th>
+                        <th data-i18n="th_resolution">分辨率</th>
+                        <th data-i18n="th_fps">帧率</th>
+                        <th data-i18n="th_bitrate">码率</th>
+                        <th data-i18n="th_size">大小</th>
+                        <th data-i18n="th_note">说明</th>
+                    </tr>
+                </thead>
+                <tbody id="formatList"></tbody>
+            </table>
+        </div>
+
+        <!-- 命令行输出 -->
+        <div class="card" id="terminalSection" style="display: none;">
+            <h2 data-i18n="label_terminal">命令行输出</h2>
+            <div class="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span id="terminalStatus" data-i18n="terminal_ready">就绪</span>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                    <div class="terminal-line info" data-i18n="waiting_download">等待下载...</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- 已下载文件 -->
+        <div class="card">
+            <h2 data-i18n="label_downloaded">已下载文件</h2>
+            <ul class="file-list" id="fileList">
+                <li class="file-item" data-i18n="no_files">暂无下载文件</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p data-i18n="footer">Powered by yt-dlp | 开源视频下载工具</p>
+            <div class="footer-links">
+                <a href="https://github.com/yt-dlp/yt-dlp" target="_blank">
+                    <svg class="github-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    yt-dlp
+                </a>
+                <span> | </span>
+                <a href="https://github.com/wenyinos/yt-dlp-web" target="_blank">
+                    <svg class="github-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    yt-dlp-web
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let videoData = null;
+        let selectedFormat = '';
+        let ytDlpStatus = null;
+        let currentLang = localStorage.getItem('yt-dlp-lang') || 'zh';
+
+        // 国际化语言包
+        const i18n = {
+            zh: {
+                title: 'yt-dlp Web 下载器',
+                subtitle: '支持 YouTube 等上千个网站的视频下载',
+                // 状态栏
+                status_ready: 'yt-dlp 已就绪',
+                status_unavailable: 'yt-dlp 不可用',
+                status_checking: '检查中...',
+                status_no_server: '无法连接服务器',
+                // 按钮
+                btn_get_info: '获取视频信息',
+                btn_download: '下载视频',
+                btn_cancel: '取消下载',
+                btn_downloading: '下载中...',
+                // Tab 标签
+                tab_network: '网络设置',
+                tab_download: '下载设置',
+                tab_cookies: 'Cookies',
+                tab_format: '格式设置',
+                tab_subtitle: '字幕设置',
+                tab_postprocess: '后处理',
+                tab_output: '输出设置',
+                // 网络设置
+                label_proxy: '代理服务器',
+                proxy_help: '支持 HTTP/HTTPS/SOCKS5 代理（设置会自动保存）',
+                proxy_placeholder: 'socks5://127.0.0.1:1080 或 http://proxy:8080',
+                label_timeout: '超时时间（秒）',
+                timeout_placeholder: '默认 30',
+                label_impersonate: '模拟客户端',
+                opt_none: '不模拟',
+                impersonate_help: '模拟浏览器请求，绕过某些限制',
+                label_ip: 'IP 协议',
+                opt_auto: '自动',
+                opt_ipv4: '强制 IPv4',
+                opt_ipv6: '强制 IPv6',
+                // 下载设置
+                label_concurrent: '并发片段数',
+                concurrent_help: 'DASH/HLS 视频同时下载的片段数',
+                concurrent_placeholder: '默认 1',
+                label_limit_rate: '限速',
+                limit_rate_help: '最大下载速度，单位 bytes/s',
+                limit_rate_placeholder: '例如 50K 或 4.2M',
+                label_retries: '重试次数',
+                retries_placeholder: '默认 10',
+                // Cookies
+                label_upload_cookies: '上传 Cookies 文件',
+                upload_area_text: '点击或拖拽上传 Netscape 格式的 cookies.txt 文件',
+                upload_help: '支持从浏览器导出的 cookies 文件',
+                label_cookies_list: '已上传的 Cookies 文件',
+                no_cookies: '暂无 cookies 文件',
+                label_browser_cookies: '从浏览器加载 Cookies',
+                opt_no_browser: '不从浏览器加载',
+                browser_cookies_help: '自动从浏览器读取 cookies，需要浏览器已登录',
+                // 格式设置
+                label_format_sort: '格式排序',
+                format_sort_help: '按字段排序格式选择',
+                format_sort_placeholder: '例如 res:1080,ext:mp4:m4a',
+                label_merge_format: '合并输出格式',
+                // 字幕
+                label_write_subs: '下载字幕',
+                label_write_auto_subs: '下载自动生成的字幕',
+                label_sub_langs: '字幕语言',
+                sub_langs_help: '逗号分隔的语言代码，支持正则',
+                sub_langs_placeholder: '例如 zh.*,en 或 all',
+                label_sub_format: '字幕格式',
+                // 后处理
+                label_extract_audio: '仅提取音频',
+                label_audio_format: '音频格式',
+                label_audio_quality: '音频质量 (0-10, 0最佳)',
+                audio_quality_placeholder: '默认 5',
+                label_remux: '重封装视频格式',
+                opt_no_remux: '不重封装',
+                label_embed_subs: '嵌入字幕到视频',
+                label_embed_thumb: '嵌入缩略图作为封面',
+                label_embed_meta: '嵌入元数据',
+                // 输出设置
+                label_output_template: '输出文件名模板',
+                output_template_help: '可用变量: %(title)s, %(id)s, %(uploader)s, %(ext)s 等',
+                label_restrict_filenames: '限制文件名为 ASCII 字符',
+                label_write_thumbnail: '保存缩略图',
+                label_write_description: '保存视频描述',
+                label_write_info_json: '保存元数据 JSON',
+                // 视频信息
+                label_uploader: '上传者: ',
+                label_duration: '时长: ',
+                label_views: '播放: ',
+                label_likes: '点赞: ',
+                // 播放列表
+                label_playlist: '播放列表',
+                playlist_info: '共 {count} 个视频，点击选择要下载的视频',
+                label_video_count: '共 {count} 个视频',
+                // 格式表格
+                th_select: '选择',
+                th_format: '格式',
+                th_resolution: '分辨率',
+                th_fps: '帧率',
+                th_bitrate: '码率',
+                th_size: '大小',
+                th_note: '说明',
+                // 终端
+                label_terminal: '命令行输出',
+                terminal_ready: '就绪',
+                terminal_downloading: '下载中...',
+                terminal_done: '完成',
+                terminal_failed: '失败',
+                terminal_cancelled: '已取消',
+                terminal_interrupted: '中断',
+                // 下载文件
+                label_downloaded: '已下载文件',
+                no_files: '暂无下载文件',
+                // 状态栏
+                js_label: 'JS: ',
+                ffmpeg_label: 'FFmpeg: ',
+                js_installed: '已安装',
+                js_not_installed: '未安装',
+                ffmpeg_installed: '已安装',
+                ffmpeg_not_installed: '未安装',
+                // 选项值
+                opt_best: '最佳',
+                opt_mp3: 'MP3',
+                opt_aac: 'AAC',
+                opt_flac: 'FLAC',
+                opt_opus: 'Opus',
+                opt_vorbis: 'Vorbis',
+                opt_wav: 'WAV',
+                opt_m4a: 'M4A',
+                opt_mp4: 'MP4',
+                opt_mkv: 'MKV',
+                opt_webm: 'WebM',
+                opt_avi: 'AVI',
+                opt_mov: 'MOV',
+                opt_srt: 'SRT',
+                opt_ass: 'ASS',
+                opt_vtt: 'VTT',
+                opt_json3: 'JSON3',
+                opt_default: '默认',
+                // 新增的键
+                video_link: '视频链接',
+                download_options: '下载选项',
+                video_details: '视频详情',
+                select_format: '选择格式',
+                waiting_download: '等待下载...',
+                loading_text: '正在获取视频信息，请稍候...',
+                // 消息
+                msg_enter_url: '请输入视频链接',
+                msg_ytdlp_unavailable: 'yt-dlp 不可用，请先下载并放置可执行文件',
+                msg_task_exists: '已有下载任务正在运行，请等待完成或取消',
+                msg_download_started: '下载已开始',
+                msg_download_complete: '下载完成',
+                msg_download_cancelled: '下载已取消',
+                msg_cancel_success: '下载已取消',
+                msg_upload_success: 'Cookies 文件已上传',
+                msg_upload_failed: '上传失败',
+                msg_request_failed: '请求失败',
+                msg_get_info_failed: '获取视频信息失败',
+                msg_download_failed: '下载失败',
+                msg_no_task: '没有正在运行的下载任务',
+                msg_task_restoring: '检测到正在进行的下载任务，正在恢复...',
+                msg_task_started: '下载任务已启动',
+                msg_connection_lost: '连接中断',
+                msg_loading_files: '加载文件列表失败',
+                msg_loading_cookies: '加载 cookies 列表失败',
+                msg_upload_no_file: '没有选择文件',
+                msg_please_upload_txt: '请上传 .txt 格式的 cookies 文件',
+                // 页脚
+                footer: 'Powered by yt-dlp | 开源视频下载工具'
+            },
+            en: {
+                title: 'yt-dlp Web Downloader',
+                subtitle: 'Support downloading from YouTube and 1000+ sites',
+                status_ready: 'yt-dlp Ready',
+                status_unavailable: 'yt-dlp Unavailable',
+                status_checking: 'Checking...',
+                status_no_server: 'Cannot connect to server',
+                btn_get_info: 'Get Video Info',
+                btn_download: 'Download',
+                btn_cancel: 'Cancel',
+                btn_downloading: 'Downloading...',
+                tab_network: 'Network',
+                tab_download: 'Download',
+                tab_cookies: 'Cookies',
+                tab_format: 'Format',
+                tab_subtitle: 'Subtitles',
+                tab_postprocess: 'Post-process',
+                tab_output: 'Output',
+                label_proxy: 'Proxy Server',
+                proxy_help: 'Support HTTP/HTTPS/SOCKS5 proxy (saved automatically)',
+                proxy_placeholder: 'socks5://127.0.0.1:1080 or http://proxy:8080',
+                label_timeout: 'Timeout (seconds)',
+                timeout_placeholder: 'Default 30',
+                label_impersonate: 'Impersonate Client',
+                opt_none: 'None',
+                impersonate_help: 'Impersonate browser to bypass restrictions',
+                label_ip: 'IP Protocol',
+                opt_auto: 'Auto',
+                opt_ipv4: 'Force IPv4',
+                opt_ipv6: 'Force IPv6',
+                label_concurrent: 'Concurrent Fragments',
+                concurrent_help: 'Number of fragments to download concurrently',
+                concurrent_placeholder: 'Default 1',
+                label_limit_rate: 'Rate Limit',
+                limit_rate_help: 'Maximum download speed in bytes/s',
+                limit_rate_placeholder: 'e.g. 50K or 4.2M',
+                label_retries: 'Retries',
+                retries_placeholder: 'Default 10',
+                label_upload_cookies: 'Upload Cookies File',
+                upload_area_text: 'Click or drag to upload Netscape cookies.txt file',
+                upload_help: 'Support cookies exported from browsers',
+                label_cookies_list: 'Uploaded Cookies Files',
+                no_cookies: 'No cookies files',
+                label_browser_cookies: 'Load Cookies from Browser',
+                opt_no_browser: 'Don\'t load from browser',
+                browser_cookies_help: 'Auto-read cookies from browser, requires login',
+                label_format_sort: 'Format Sort',
+                format_sort_help: 'Sort formats by fields',
+                format_sort_placeholder: 'e.g. res:1080,ext:mp4:m4a',
+                label_merge_format: 'Merge Output Format',
+                label_write_subs: 'Download Subtitles',
+                label_write_auto_subs: 'Download Auto-generated Subtitles',
+                label_sub_langs: 'Subtitle Languages',
+                sub_langs_help: 'Comma-separated language codes, supports regex',
+                sub_langs_placeholder: 'e.g. zh.*,en or all',
+                label_sub_format: 'Subtitle Format',
+                label_extract_audio: 'Extract Audio Only',
+                label_audio_format: 'Audio Format',
+                label_audio_quality: 'Audio Quality (0-10, 0=best)',
+                audio_quality_placeholder: 'Default 5',
+                label_remux: 'Remux Video Format',
+                opt_no_remux: 'No remux',
+                label_embed_subs: 'Embed Subtitles',
+                label_embed_thumb: 'Embed Thumbnail as Cover',
+                label_embed_meta: 'Embed Metadata',
+                label_output_template: 'Output Filename Template',
+                output_template_help: 'Variables: %(title)s, %(id)s, %(uploader)s, %(ext)s etc.',
+                label_restrict_filenames: 'Restrict Filenames to ASCII',
+                label_write_thumbnail: 'Save Thumbnail',
+                label_write_description: 'Save Description',
+                label_write_info_json: 'Save Metadata JSON',
+                label_uploader: 'Uploader: ',
+                label_duration: 'Duration: ',
+                label_views: 'Views: ',
+                label_likes: 'Likes: ',
+                label_playlist: 'Playlist',
+                playlist_info: '{count} videos, click to select one to download',
+                label_video_count: '{count} videos',
+                th_select: 'Select',
+                th_format: 'Format',
+                th_resolution: 'Resolution',
+                th_fps: 'FPS',
+                th_bitrate: 'Bitrate',
+                th_size: 'Size',
+                th_note: 'Note',
+                label_terminal: 'Console Output',
+                terminal_ready: 'Ready',
+                terminal_downloading: 'Downloading...',
+                terminal_done: 'Done',
+                terminal_failed: 'Failed',
+                terminal_cancelled: 'Cancelled',
+                terminal_interrupted: 'Interrupted',
+                label_downloaded: 'Downloaded Files',
+                no_files: 'No downloaded files',
+                js_label: 'JS: ',
+                ffmpeg_label: 'FFmpeg: ',
+                js_installed: 'Installed',
+                js_not_installed: 'Not installed',
+                ffmpeg_installed: 'Installed',
+                ffmpeg_not_installed: 'Not installed',
+                opt_best: 'Best',
+                opt_mp3: 'MP3',
+                opt_aac: 'AAC',
+                opt_flac: 'FLAC',
+                opt_opus: 'Opus',
+                opt_vorbis: 'Vorbis',
+                opt_wav: 'WAV',
+                opt_m4a: 'M4A',
+                opt_mp4: 'MP4',
+                opt_mkv: 'MKV',
+                opt_webm: 'WebM',
+                opt_avi: 'AVI',
+                opt_mov: 'MOV',
+                opt_srt: 'SRT',
+                opt_ass: 'ASS',
+                opt_vtt: 'VTT',
+                opt_json3: 'JSON3',
+                opt_default: 'Default',
+                // 新增的键
+                video_link: 'Video URL',
+                download_options: 'Download Options',
+                video_details: 'Video Details',
+                select_format: 'Select Format',
+                waiting_download: 'Waiting for download...',
+                loading_text: 'Getting video info, please wait...',
+                msg_enter_url: 'Please enter video URL',
+                msg_ytdlp_unavailable: 'yt-dlp is not available, please download and place the executable',
+                msg_task_exists: 'A download task is already running, please wait or cancel it',
+                msg_download_started: 'Download started',
+                msg_download_complete: 'Download complete',
+                msg_download_cancelled: 'Download cancelled',
+                msg_cancel_success: 'Download cancelled',
+                msg_upload_success: 'Cookies file uploaded',
+                msg_upload_failed: 'Upload failed',
+                msg_request_failed: 'Request failed',
+                msg_get_info_failed: 'Failed to get video info',
+                msg_download_failed: 'Download failed',
+                msg_no_task: 'No active download task',
+                msg_task_restoring: 'Active download detected, restoring...',
+                msg_task_started: 'Download task started',
+                msg_connection_lost: 'Connection lost',
+                msg_loading_files: 'Failed to load files',
+                msg_loading_cookies: 'Failed to load cookies',
+                msg_upload_no_file: 'No file selected',
+                msg_please_upload_txt: 'Please upload .txt cookies file',
+                footer: 'Powered by yt-dlp | Open Source Video Downloader'
+            }
+        };
+
+        // 获取翻译文本
+        function t(key, params = {}) {
+            let text = i18n[currentLang][key] || i18n['zh'][key] || key;
+            // 替换参数
+            for (const [k, v] of Object.entries(params)) {
+                text = text.replace(`{${k}}`, v);
+            }
+            return text;
+        }
+
+        // 切换语言
+        function switchLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('yt-dlp-lang', lang);
+
+            // 更新按钮状态
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === (lang === 'zh' ? '中文' : 'EN'));
+            });
+
+            // 更新页面文本
+            updatePageText();
+        }
+
+        // 更新页面文本
+        function updatePageText() {
+            // 更新所有带 data-i18n 属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key && i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
+
+            // 更新所有带 data-i18n-placeholder 属性的元素
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (key && i18n[currentLang][key]) {
+                    el.placeholder = i18n[currentLang][key];
+                }
+            });
+
+            // 更新视频链接输入框
+            document.getElementById('videoUrl').placeholder = currentLang === 'zh'
+                ? '请输入视频链接，例如 https://www.youtube.com/watch?v=...'
+                : 'Enter video URL, e.g. https://www.youtube.com/watch?v=...';
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message show ${type}`;
+            setTimeout(() => message.className = 'message', 5000);
+        }
+
+        // 保存代理设置到 localStorage
+        function saveProxy() {
+            const proxy = document.getElementById('proxy').value;
+            localStorage.setItem('yt-dlp-proxy', proxy);
+        }
+
+        // 加载代理设置
+        function loadProxy() {
+            const savedProxy = localStorage.getItem('yt-dlp-proxy');
+            if (savedProxy) {
+                document.getElementById('proxy').value = savedProxy;
+            }
+        }
+
+        // 检查 yt-dlp 状态
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                ytDlpStatus = await response.json();
+
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                const statusMeta = document.getElementById('statusMeta');
+                const statusBar = document.getElementById('statusBar');
+
+                if (ytDlpStatus.exists && ytDlpStatus.version) {
+                    // 正常状态
+                    statusDot.className = 'status-dot online';
+                    statusText.innerHTML = `<strong>yt-dlp 已就绪</strong>`;
+
+                    const platformNames = {
+                        'linux': 'Linux',
+                        'windows': 'Windows',
+                        'darwin': 'macOS'
+                    };
+
+                    let metaHtml = `
+                        <span>版本: ${ytDlpStatus.version}</span>
+                        <span>平台: ${platformNames[ytDlpStatus.platform] || ytDlpStatus.platform} (${ytDlpStatus.arch})</span>
+                    `;
+
+                    // JavaScript 运行时状态
+                    if (ytDlpStatus.js_runtime) {
+                        metaHtml += `<span style="color: #38ef7d;">JS: ${ytDlpStatus.js_runtime}</span>`;
+                    } else {
+                        metaHtml += `<span style="color: #d29922;">JS: 未安装</span>`;
+                    }
+
+                    // ffmpeg 状态
+                    if (ytDlpStatus.ffmpeg) {
+                        metaHtml += `<span style="color: #38ef7d;">FFmpeg: 已安装</span>`;
+                    } else {
+                        metaHtml += `<span style="color: #d29922;">FFmpeg: 未安装</span>`;
+                    }
+
+                    statusMeta.innerHTML = metaHtml;
+
+                    // 如果有警告，显示提示
+                    let warnings = [];
+                    if (ytDlpStatus.js_runtime_warning) {
+                        warnings.push(ytDlpStatus.js_runtime_warning);
+                    }
+                    if (ytDlpStatus.ffmpeg_warning) {
+                        warnings.push(ytDlpStatus.ffmpeg_warning);
+                    }
+                    if (warnings.length > 0) {
+                        statusMeta.innerHTML += `<span class="status-suggestion">${warnings.join(' | ')}</span>`;
+                    }
+
+                    // 启用下载按钮
+                    document.getElementById('downloadBtn').disabled = false;
+                } else {
+                    // 错误状态
+                    statusDot.className = 'status-dot offline';
+                    statusText.innerHTML = `<strong>yt-dlp 不可用</strong>`;
+
+                    let metaHtml = '';
+                    if (ytDlpStatus.platform) {
+                        metaHtml += `<span>平台: ${ytDlpStatus.platform} (${ytDlpStatus.arch})</span>`;
+                    }
+                    if (ytDlpStatus.path) {
+                        metaHtml += `<span>路径: ${ytDlpStatus.path}</span>`;
+                    }
+                    statusMeta.innerHTML = metaHtml;
+
+                    // 添加错误提示
+                    if (ytDlpStatus.error) {
+                        statusMeta.innerHTML += `<span class="status-error">${ytDlpStatus.error}</span>`;
+                    }
+                    if (ytDlpStatus.suggestion) {
+                        statusMeta.innerHTML += `<span class="status-suggestion">${ytDlpStatus.suggestion}</span>`;
+                    }
+
+                    // 禁用下载按钮
+                    document.getElementById('downloadBtn').disabled = true;
+                }
+            } catch (error) {
+                console.error('检查状态失败:', error);
+                document.getElementById('statusDot').className = 'status-dot offline';
+                document.getElementById('statusText').innerHTML = '<strong>无法连接服务器</strong>';
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function toggleAudioOptions() {
+            const extractAudio = document.getElementById('extractAudio').checked;
+            document.getElementById('audioOptions').style.display = extractAudio ? 'block' : 'none';
+        }
+
+        function collectOptions() {
+            return {
+                // 网络
+                proxy: document.getElementById('proxy').value.trim(),
+                socket_timeout: document.getElementById('socketTimeout').value || null,
+                impersonate: document.getElementById('impersonate').value || null,
+                force_ipv4: document.getElementById('forceIp').value === 'ipv4',
+                force_ipv6: document.getElementById('forceIp').value === 'ipv6',
+
+                // 下载
+                concurrent_fragments: document.getElementById('concurrentFragments').value || null,
+                limit_rate: document.getElementById('limitRate').value.trim() || null,
+                retries: document.getElementById('retries').value || null,
+
+                // Cookies
+                cookies_file: document.querySelector('.cookie-tag.selected')?.dataset.file || null,
+                cookies_from_browser: document.getElementById('cookiesFromBrowser').value || null,
+
+                // 格式
+                format: selectedFormat || null,
+                format_sort: document.getElementById('formatSort').value.trim() || null,
+                merge_output_format: document.getElementById('mergeOutputFormat').value || null,
+
+                // 字幕
+                write_subs: document.getElementById('writeSubs').checked,
+                write_auto_subs: document.getElementById('writeAutoSubs').checked,
+                sub_langs: document.getElementById('subLangs').value.trim() || null,
+                sub_format: document.getElementById('subFormat').value || null,
+
+                // 后处理
+                extract_audio: document.getElementById('extractAudio').checked,
+                audio_format: document.getElementById('extractAudio').checked ? document.getElementById('audioFormat').value : null,
+                audio_quality: document.getElementById('extractAudio').checked ? document.getElementById('audioQuality').value : null,
+                remux_video: document.getElementById('remuxVideo').value || null,
+                embed_subs: document.getElementById('embedSubs').checked,
+                embed_thumbnail: document.getElementById('embedThumbnail').checked,
+                embed_metadata: document.getElementById('embedMetadata').checked,
+
+                // 输出
+                output_template: document.getElementById('outputTemplate').value.trim() || '%(title)s.%(ext)s',
+                restrict_filenames: document.getElementById('restrictFilenames').checked,
+                write_thumbnail: document.getElementById('writeThumbnail').checked,
+                write_description: document.getElementById('writeDescription').checked,
+                write_info_json: document.getElementById('writeInfoJson').checked
+            };
+        }
+
+        function formatDuration(seconds) {
+            if (!seconds) return '未知';
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return hrs > 0 ? `${hrs}时${mins}分${secs}秒` : `${mins}分${secs}秒`;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '未知';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i];
+        }
+
+        function formatNumber(num) {
+            if (!num) return '-';
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        // Cookies 上传
+        async function uploadCookies(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('cookies', file);
+
+            try {
+                const response = await fetch('/api/upload-cookies', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                } else {
+                    showMessage(data.message, 'success');
+                    loadCookiesList();
+                }
+            } catch (error) {
+                showMessage('上传失败: ' + error.message, 'error');
+            }
+
+            input.value = '';
+        }
+
+        // 加载 cookies 列表
+        async function loadCookiesList() {
+            try {
+                const response = await fetch('/api/cookies');
+                const files = await response.json();
+                const cookiesList = document.getElementById('cookiesList');
+
+                if (Array.isArray(files) && files.length > 0) {
+                    cookiesList.innerHTML = files.map(file => `
+                        <span class="cookie-tag" data-file="${file}" onclick="selectCookie(this)">
+                            🍪 ${file}
+                        </span>
+                    `).join('');
+                } else {
+                    cookiesList.innerHTML = '<span style="color: #666;">暂无 cookies 文件</span>';
+                }
+            } catch (error) {
+                console.error('加载 cookies 列表失败:', error);
+            }
+        }
+
+        // 选择 cookie 文件
+        function selectCookie(element) {
+            document.querySelectorAll('.cookie-tag').forEach(tag => tag.classList.remove('selected'));
+            element.classList.toggle('selected');
+        }
+
+        // 拖拽上传
+        const uploadArea = document.getElementById('uploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.txt')) {
+                const input = document.getElementById('cookiesFile');
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+                uploadCookies(input);
+            } else {
+                showMessage('请上传 .txt 格式的 cookies 文件', 'error');
+            }
+        });
+
+        // 添加终端日志
+        function addTerminalLog(text, type = 'info') {
+            const terminalBody = document.getElementById('terminalBody');
+            const line = document.createElement('div');
+            line.className = `terminal-line ${type}`;
+            line.textContent = text;
+            terminalBody.appendChild(line);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        // 更新进度条
+        function updateProgress(percent) {
+            document.getElementById('progressFill').style.width = `${percent}%`;
+        }
+
+        // 解析下载进度
+        function parseProgress(line) {
+            const match = line.match(/(\d+\.?\d*)%/);
+            if (match) {
+                const percent = parseFloat(match[1]);
+                updateProgress(percent);
+                return true;
+            }
+            return false;
+        }
+
+        async function getVideoInfo() {
+            // 检查 yt-dlp 是否可用
+            if (!ytDlpStatus || !ytDlpStatus.exists || !ytDlpStatus.version) {
+                showMessage('yt-dlp 不可用，请先下载并放置可执行文件', 'error');
+                return;
+            }
+
+            const url = document.getElementById('videoUrl').value.trim();
+            if (!url) {
+                showMessage('请输入视频链接', 'error');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const videoInfo = document.getElementById('videoInfo');
+            const formatSection = document.getElementById('formatSection');
+            const playlistSection = document.getElementById('playlistSection');
+
+            loading.classList.add('show');
+            videoInfo.classList.remove('show');
+            formatSection.style.display = 'none';
+            playlistSection.style.display = 'none';
+            document.getElementById('downloadBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, options: collectOptions() })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                } else if (data.is_playlist) {
+                    // 播放列表
+                    videoData = data;
+                    document.getElementById('videoTitle').textContent = data.title;
+                    document.getElementById('videoUploader').textContent = `上传者: ${data.uploader}`;
+                    document.getElementById('videoDuration').textContent = `共 ${data.count} 个视频`;
+                    document.getElementById('videoStats').style.display = 'none';
+
+                    const thumbContainer = document.getElementById('thumbnailContainer');
+                    if (data.entries && data.entries.length > 0 && data.entries[0].thumbnail) {
+                        thumbContainer.innerHTML = `<img src="${data.entries[0].thumbnail}" alt="播放列表封面">`;
+                    } else {
+                        thumbContainer.innerHTML = '';
+                    }
+
+                    videoInfo.classList.add('show');
+
+                    // 显示播放列表条目
+                    document.getElementById('playlistInfo').textContent = `共 ${data.count} 个视频，点击选择要下载的视频`;
+
+                    const playlistEntries = document.getElementById('playlistEntries');
+                    playlistEntries.innerHTML = '';
+
+                    data.entries.forEach((entry, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'playlist-item';
+                        div.dataset.url = entry.url;
+                        div.innerHTML = `
+                            <span class="playlist-item-index">${index + 1}</span>
+                            <div class="playlist-item-thumb">
+                                ${entry.thumbnail ? `<img src="${entry.thumbnail}" alt="">` : ''}
+                            </div>
+                            <div class="playlist-item-info">
+                                <div class="playlist-item-title">${entry.title}</div>
+                                <div class="playlist-item-duration">${entry.duration_string || formatDuration(entry.duration)}</div>
+                            </div>
+                        `;
+                        div.onclick = () => selectPlaylistItem(div, entry.url);
+                        playlistEntries.appendChild(div);
+                    });
+
+                    playlistSection.style.display = 'block';
+
+                    // 默认选中第一个
+                    if (data.entries.length > 0) {
+                        selectPlaylistItem(playlistEntries.children[0], data.entries[0].url);
+                    }
+                } else {
+                    // 单个视频
+                    videoData = data;
+                    document.getElementById('videoTitle').textContent = data.title;
+                    document.getElementById('videoUploader').textContent = `上传者: ${data.uploader}`;
+                    document.getElementById('videoDuration').textContent = `时长: ${formatDuration(data.duration)}`;
+                    document.getElementById('viewCount').textContent = formatNumber(data.view_count);
+                    document.getElementById('likeCount').textContent = formatNumber(data.like_count);
+                    document.getElementById('videoStats').style.display = 'flex';
+
+                    const thumbContainer = document.getElementById('thumbnailContainer');
+                    if (data.thumbnail) {
+                        thumbContainer.innerHTML = `<img src="${data.thumbnail}" alt="视频封面">`;
+                    } else {
+                        thumbContainer.innerHTML = '';
+                    }
+
+                    videoInfo.classList.add('show');
+
+                    if (data.formats && data.formats.length > 0) {
+                        const formatList = document.getElementById('formatList');
+                        formatList.innerHTML = '';
+
+                        data.formats.forEach((fmt, index) => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td><input type="radio" name="format" class="format-radio" value="${fmt.format_id}" ${index === 0 ? 'checked' : ''}></td>
+                                <td>${fmt.ext}</td>
+                                <td>${fmt.resolution}</td>
+                                <td>${fmt.fps ? fmt.fps + 'fps' : '-'}</td>
+                                <td>${fmt.tbr ? fmt.tbr + 'kbps' : '-'}</td>
+                                <td>${formatFileSize(fmt.filesize)}</td>
+                                <td>${fmt.format_note}</td>
+                            `;
+                            formatList.appendChild(tr);
+                        });
+
+                        formatSection.style.display = 'block';
+                        selectedFormat = data.formats[0].format_id;
+                        document.getElementById('downloadBtn').disabled = false;
+
+                        document.querySelectorAll('input[name="format"]').forEach(radio => {
+                            radio.addEventListener('change', (e) => {
+                                selectedFormat = e.target.value;
+                            });
+                        });
+                    }
+                }
+            } catch (error) {
+                showMessage('请求失败: ' + error.message, 'error');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // 选择播放列表中的视频并获取详细信息
+        async function selectPlaylistItem(element, url) {
+            // 高亮选中项
+            document.querySelectorAll('.playlist-item').forEach(item => item.classList.remove('selected'));
+            element.classList.add('selected');
+
+            // 更新视频链接
+            document.getElementById('videoUrl').value = url;
+
+            // 获取该视频的详细信息
+            const loading = document.getElementById('loading');
+            const formatSection = document.getElementById('formatSection');
+
+            loading.classList.add('show');
+            formatSection.style.display = 'none';
+            document.getElementById('downloadBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, options: collectOptions() })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                } else if (!data.is_playlist && data.formats && data.formats.length > 0) {
+                    // 显示格式选择
+                    const formatList = document.getElementById('formatList');
+                    formatList.innerHTML = '';
+
+                    data.formats.forEach((fmt, index) => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><input type="radio" name="format" class="format-radio" value="${fmt.format_id}" ${index === 0 ? 'checked' : ''}></td>
+                            <td>${fmt.ext}</td>
+                            <td>${fmt.resolution}</td>
+                            <td>${fmt.fps ? fmt.fps + 'fps' : '-'}</td>
+                            <td>${fmt.tbr ? fmt.tbr + 'kbps' : '-'}</td>
+                            <td>${formatFileSize(fmt.filesize)}</td>
+                            <td>${fmt.format_note}</td>
+                        `;
+                        formatList.appendChild(tr);
+                    });
+
+                    formatSection.style.display = 'block';
+                    selectedFormat = data.formats[0].format_id;
+                    document.getElementById('downloadBtn').disabled = false;
+
+                    document.querySelectorAll('input[name="format"]').forEach(radio => {
+                        radio.addEventListener('change', (e) => {
+                            selectedFormat = e.target.value;
+                        });
+                    });
+                }
+            } catch (error) {
+                showMessage('获取视频信息失败: ' + error.message, 'error');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        async function downloadVideo() {
+            // 检查 yt-dlp 是否可用
+            if (!ytDlpStatus || !ytDlpStatus.exists || !ytDlpStatus.version) {
+                showMessage('yt-dlp 不可用，请先下载并放置可执行文件', 'error');
+                return;
+            }
+
+            const url = document.getElementById('videoUrl').value.trim();
+            if (!url) {
+                showMessage('请输入视频链接', 'error');
+                return;
+            }
+
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = '下载中...';
+
+            // 显示下载进度 UI
+            showDownloadProgress();
+
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, options: collectOptions() })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                    addTerminalLog(data.error, 'error');
+                    hideDownloadProgress();
+                    return;
+                }
+
+                const taskId = data.task_id;
+                addTerminalLog(`下载任务已启动 (ID: ${taskId})`, 'info');
+
+                // 建立 SSE 连接接收日志
+                const eventSource = new EventSource(`/api/download-stream/${taskId}`);
+
+                eventSource.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+
+                    if (data.done) {
+                        addTerminalLog(data.message, 'success');
+                        document.getElementById('terminalStatus').textContent = '完成';
+                        updateProgress(100);
+                        eventSource.close();
+                        hideDownloadProgress();
+                        showMessage('下载完成', 'success');
+                        loadDownloadedFiles();
+                    } else if (data.cancelled) {
+                        addTerminalLog(data.message, 'warning');
+                        document.getElementById('terminalStatus').textContent = '已取消';
+                        eventSource.close();
+                        hideDownloadProgress();
+                    } else if (data.error) {
+                        addTerminalLog(data.error, 'error');
+                        document.getElementById('terminalStatus').textContent = '失败';
+                        eventSource.close();
+                        hideDownloadProgress();
+                    } else if (data.log) {
+                        const logType = parseProgress(data.log) ? 'progress' : 'info';
+                        addTerminalLog(data.log, logType);
+                    }
+                };
+
+                eventSource.onerror = function() {
+                    addTerminalLog('连接中断', 'error');
+                    document.getElementById('terminalStatus').textContent = '中断';
+                    eventSource.close();
+                    hideDownloadProgress();
+                };
+
+            } catch (error) {
+                showMessage('下载失败: ' + error.message, 'error');
+                addTerminalLog('下载失败: ' + error.message, 'error');
+                hideDownloadProgress();
+            }
+        }
+
+        // 取消下载
+        async function cancelDownload() {
+            try {
+                const response = await fetch('/api/download/cancel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                } else {
+                    showMessage('下载已取消', 'success');
+                    addTerminalLog('下载已取消', 'warning');
+                    hideDownloadProgress();
+                }
+            } catch (error) {
+                showMessage('取消失败: ' + error.message, 'error');
+            }
+        }
+
+        // 显示下载进度 UI
+        function showDownloadProgress() {
+            document.getElementById('downloadBtn').style.display = 'none';
+            document.getElementById('cancelBtn').style.display = 'inline-flex';
+            document.getElementById('terminalSection').style.display = 'block';
+            document.getElementById('terminalBody').innerHTML = '';
+            document.getElementById('terminalStatus').textContent = '下载中...';
+            updateProgress(0);
+        }
+
+        // 隐藏下载进度 UI
+        function hideDownloadProgress() {
+            document.getElementById('downloadBtn').style.display = 'inline-flex';
+            document.getElementById('downloadBtn').disabled = false;
+            document.getElementById('downloadBtn').textContent = '下载视频';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        // 检查是否有活跃的下载任务
+        async function checkActiveDownload() {
+            try {
+                const response = await fetch('/api/download/status');
+                const data = await response.json();
+
+                if (data.active && data.task_id) {
+                    // 有活跃任务，恢复进度显示
+                    showDownloadProgress();
+                    addTerminalLog('检测到正在进行的下载任务，正在恢复...', 'info');
+
+                    // 建立 SSE 连接
+                    const eventSource = new EventSource(`/api/download-stream/${data.task_id}`);
+
+                    eventSource.onmessage = function(event) {
+                        const data = JSON.parse(event.data);
+
+                        if (data.done) {
+                            addTerminalLog(data.message, 'success');
+                            document.getElementById('terminalStatus').textContent = '完成';
+                            updateProgress(100);
+                            eventSource.close();
+                            hideDownloadProgress();
+                            showMessage('下载完成', 'success');
+                            loadDownloadedFiles();
+                        } else if (data.cancelled) {
+                            addTerminalLog(data.message, 'warning');
+                            document.getElementById('terminalStatus').textContent = '已取消';
+                            eventSource.close();
+                            hideDownloadProgress();
+                        } else if (data.error) {
+                            addTerminalLog(data.error, 'error');
+                            document.getElementById('terminalStatus').textContent = '失败';
+                            eventSource.close();
+                            hideDownloadProgress();
+                        } else if (data.log) {
+                            const logType = parseProgress(data.log) ? 'progress' : 'info';
+                            addTerminalLog(data.log, logType);
+                        }
+                    };
+
+                    eventSource.onerror = function() {
+                        eventSource.close();
+                        hideDownloadProgress();
+                    };
+                }
+            } catch (error) {
+                console.error('检查下载状态失败:', error);
+            }
+        }
+
+        async function loadDownloadedFiles() {
+            try {
+                const response = await fetch('/api/downloads');
+                const files = await response.json();
+                const fileList = document.getElementById('fileList');
+
+                if (Array.isArray(files) && files.length > 0) {
+                    fileList.innerHTML = files.map(file => `
+                        <li class="file-item">
+                            <a href="/api/downloads/${encodeURIComponent(file.name)}" download>${file.name}</a>
+                            <span class="file-size">${formatFileSize(file.size)}</span>
+                        </li>
+                    `).join('');
+                } else {
+                    fileList.innerHTML = '<li class="file-item">暂无下载文件</li>';
+                }
+            } catch (error) {
+                console.error('加载文件列表失败:', error);
+            }
+        }
+
+        window.onload = function() {
+            // 初始化语言
+            switchLang(currentLang);
+
+            loadProxy();  // 先加载代理设置
+            checkStatus();
+            checkActiveDownload();  // 检查是否有活跃的下载任务
+            loadDownloadedFiles();
+            loadCookiesList();
+        };
+
+        document.getElementById('videoUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                getVideoInfo();
+            }
+        });
+    </script>
+</body>
+</html>
