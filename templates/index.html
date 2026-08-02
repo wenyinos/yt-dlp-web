@@ -6,17 +6,98 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>yt-dlp Web 下载器</title>
     <style>
+        :root {
+            --purple-primary: #6f42c1;
+            --purple-dark: #4a2c82;
+            --purple-deep: #3b2266;
+            --purple-light: #8b5fd6;
+            --gradient-hero: linear-gradient(160deg, #4a2c82 0%, #6f42c1 50%, #8b5fd6 100%);
+            --page-bg: #fcfafd;
+            --card-bg: #ffffff;
+            --card-bg-warm: #f6f2fa;
+            --card-bg-warm2: #f3edf9;
+            --card-bg-warm3: #f8f4fc;
+            --text-ink: #2d2140;
+            --text-body: #504a5e;
+            --text-muted: #6b5b8a;
+            --border-soft: #e5ddf0;
+            --card-radius: 6px;
+            --radius-pill: 46px;
+            --shadow-card: 0 4px 24px rgba(75, 44, 130, 0.06);
+            --shadow-soft: 0 12px 32px rgba(75, 44, 130, 0.08);
+            --success: #2ea44f;
+            --danger: #d73a49;
+            --warning: #d29922;
+            --transition-base: 200ms ease;
+        }
+
+        [data-theme="dark"] {
+            --page-bg: #1a1028;
+            --card-bg: #241a35;
+            --card-bg-warm: #2d2140;
+            --card-bg-warm2: #332748;
+            --card-bg-warm3: #2a1f3d;
+            --text-ink: #f0eaf8;
+            --text-body: #c8bfe0;
+            --text-muted: #9a8cb8;
+            --border-soft: #3d2f55;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] ::selection {
+            background: rgba(139, 95, 214, 0.3);
+            color: #f0eaf8;
+        }
+
+        [data-theme="dark"] .lang-switch {
+            background: rgba(36, 26, 53, 0.92);
+        }
+
+        [data-theme="dark"] input[type="text"],
+        [data-theme="dark"] input[type="number"],
+        [data-theme="dark"] select {
+            background: var(--card-bg-warm3);
+            color: var(--text-ink);
+        }
+
+        [data-theme="dark"] input[type="text"]:focus,
+        [data-theme="dark"] input[type="number"]:focus,
+        [data-theme="dark"] select:focus {
+            background: var(--card-bg);
+        }
+
+        [data-theme="dark"] .message.success {
+            background: #1a2e1f;
+            border-color: #2ea44f;
+        }
+
+        [data-theme="dark"] .message.error {
+            background: #2e1a1a;
+            border-color: #d73a49;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%);
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--page-bg);
+            color: var(--text-body);
             min-height: 100vh;
-            color: #e0e0e0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: rgba(111, 66, 193, 0.18);
+            color: var(--purple-deep);
         }
 
         .container {
@@ -25,40 +106,170 @@
             padding: 40px 20px;
         }
 
-        header {
+        /* Hero 区域 */
+        .hero {
+            background: var(--gradient-hero);
+            padding: 80px 0 60px;
             text-align: center;
-            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
         }
 
-        h1 {
-            font-size: 2.5rem;
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 60%);
+        }
+
+        .hero .container {
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
             font-weight: 700;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
+            color: #fff;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 24px rgba(0, 0, 0, 0.15);
         }
 
-        .subtitle {
-            color: #888;
+        .hero .subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.05rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* 语言切换 */
+        .lang-switch {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            padding: 4px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-card);
+        }
+
+        .lang-btn {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all var(--transition-base);
+        }
+
+        .lang-btn:hover {
+            color: var(--purple-primary);
+        }
+
+        .lang-btn.active {
+            background: var(--purple-primary);
+            color: #fff;
+        }
+
+        .switch-divider {
+            width: 1px;
+            height: 16px;
+            background: var(--border-soft);
+            align-self: center;
+        }
+
+        .theme-btn {
             font-size: 1rem;
+            padding: 6px 10px;
         }
 
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 30px;
+        /* 状态栏 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--card-radius);
+            padding: 16px 24px;
             margin-bottom: 24px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--shadow-card);
+        }
+
+        .status-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .status-dot.online {
+            background: var(--success);
+            box-shadow: 0 0 8px rgba(46, 164, 79, 0.4);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+            box-shadow: 0 0 8px rgba(215, 58, 73, 0.4);
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: var(--text-body);
+        }
+
+        .status-text strong {
+            color: var(--text-ink);
+        }
+
+        .status-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-error {
+            color: var(--danger);
+        }
+
+        .status-suggestion {
+            color: var(--warning);
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--card-radius);
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-card);
         }
 
         .card h2 {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             margin-bottom: 20px;
-            color: #fff;
+            color: var(--text-ink);
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -69,39 +280,42 @@
             display: inline-block;
             width: 4px;
             height: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--purple-primary);
             border-radius: 2px;
         }
 
+        /* Tabs - 药丸形 */
         .tabs {
             display: flex;
-            gap: 4px;
+            gap: 8px;
             margin-bottom: 24px;
             overflow-x: auto;
             padding-bottom: 4px;
+            flex-wrap: wrap;
         }
 
         .tab {
-            padding: 12px 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px 10px 0 0;
+            padding: 8px 18px;
+            background: var(--card-bg-warm);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-pill);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all var(--transition-base);
             white-space: nowrap;
-            font-size: 0.95rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
         }
 
         .tab:hover {
-            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(111, 66, 193, 0.3);
+            color: var(--purple-primary);
         }
 
         .tab.active {
-            background: rgba(102, 126, 234, 0.2);
-            border-color: #667eea;
-            border-bottom-color: transparent;
-            color: #667eea;
-            font-weight: 600;
+            background: var(--purple-primary);
+            color: #fff;
+            border-color: var(--purple-primary);
         }
 
         .tab-content {
@@ -112,16 +326,17 @@
             display: block;
         }
 
+        /* 表单 */
         .form-group {
             margin-bottom: 18px;
         }
 
-        label {
+        .form-group label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #b0b0b0;
+            margin-bottom: 6px;
+            color: var(--text-body);
             font-size: 0.9rem;
+            font-weight: 500;
         }
 
         .form-row {
@@ -134,31 +349,31 @@
         input[type="number"],
         select {
             width: 100%;
-            padding: 12px 16px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            color: #fff;
-            transition: all 0.3s;
-        }
-
-        input[type="text"]::placeholder,
-        input[type="number"]::placeholder {
-            color: #666;
+            padding: 10px 14px;
+            background: var(--card-bg-warm3);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--card-radius);
+            color: var(--text-ink);
+            font-size: 0.9rem;
+            transition: all var(--transition-base);
+            outline: none;
         }
 
         input[type="text"]:focus,
         input[type="number"]:focus,
         select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            border-color: var(--purple-primary);
+            box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.12);
+            background: #fff;
         }
 
-        select option {
-            background: #1a1a3e;
-            color: #fff;
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder {
+            color: #a094b8;
+        }
+
+        select {
+            cursor: pointer;
         }
 
         .checkbox-group {
@@ -169,88 +384,146 @@
         }
 
         .checkbox-group input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: #667eea;
-        }
-
-        .checkbox-group label {
-            margin-bottom: 0;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--purple-primary);
             cursor: pointer;
         }
 
+        .checkbox-group label {
+            color: var(--text-body);
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* 按钮 - 药丸形 */
         .btn-group {
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 24px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 14px 28px;
+            gap: 6px;
+            padding: 12px 28px;
             border: none;
-            border-radius: 10px;
-            font-size: 1rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all var(--transition-base);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: var(--purple-primary);
+            color: #fff;
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
+        .btn-primary:hover:not(:disabled) {
+            background: var(--purple-dark);
+            box-shadow: 0 8px 24px rgba(111, 66, 193, 0.25);
         }
 
         .btn-success {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
+            background: var(--success);
+            color: #fff;
         }
 
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(56, 239, 125, 0.3);
-        }
-
-        .btn-success:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
+        .btn-success:hover:not(:disabled) {
+            background: #269a42;
+            box-shadow: 0 8px 24px rgba(46, 164, 79, 0.25);
         }
 
         .btn-danger {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-            color: white;
+            background: var(--danger);
+            color: #fff;
         }
 
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        .btn-danger:hover:not(:disabled) {
+            background: #c2303e;
+            box-shadow: 0 8px 24px rgba(215, 58, 73, 0.25);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: #e0e0e0;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            color: var(--text-body);
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--purple-primary);
+            color: var(--purple-primary);
         }
 
+        /* 加载状态 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--border-soft);
+            border-top-color: var(--purple-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 消息提示 */
+        .message {
+            display: none;
+            padding: 14px 20px;
+            border-radius: var(--card-radius);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #ecfdf0;
+            color: var(--success);
+            border: 1px solid #b7e4c7;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        /* 视频信息 */
         .video-info {
             display: none;
         }
@@ -262,20 +535,17 @@
         .video-header {
             display: flex;
             gap: 24px;
-            margin-bottom: 20px;
         }
 
         .video-thumbnail {
             width: 280px;
-            border-radius: 12px;
-            overflow: hidden;
             flex-shrink: 0;
         }
 
         .video-thumbnail img {
             width: 100%;
-            height: auto;
-            display: block;
+            border-radius: var(--card-radius);
+            border: 1px solid var(--border-soft);
         }
 
         .video-details {
@@ -283,223 +553,86 @@
         }
 
         .video-details h3 {
-            font-size: 1.3rem;
-            color: #fff;
-            margin-bottom: 12px;
+            font-size: 1.1rem;
+            color: var(--text-ink);
+            margin-bottom: 8px;
+            font-weight: 600;
         }
 
         .video-details p {
-            color: #888;
-            margin-bottom: 8px;
-            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 4px;
         }
 
         .video-stats {
             display: flex;
-            gap: 20px;
+            gap: 24px;
             margin-top: 12px;
             padding-top: 12px;
-            border-top: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid var(--border-soft);
+            font-size: 0.9rem;
+            color: var(--text-body);
         }
 
-        .video-stats span {
-            color: #667eea;
+        .video-stats span span:last-child {
+            color: var(--purple-primary);
             font-weight: 600;
         }
 
+        /* 格式表格 */
         .format-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 16px;
+            font-size: 0.875rem;
         }
 
         .format-table th {
-            padding: 14px 16px;
-            text-align: left;
-            background: rgba(102, 126, 234, 0.2);
-            color: #fff;
+            background: var(--card-bg-warm2);
+            color: var(--text-ink);
             font-weight: 600;
-            font-size: 0.9rem;
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-soft);
         }
 
         .format-table td {
-            padding: 12px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-size: 0.9rem;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-body);
         }
 
-        .format-table tr:hover {
-            background: rgba(255, 255, 255, 0.05);
+        .format-table tr:hover td {
+            background: var(--card-bg-warm3);
         }
 
         .format-radio {
-            width: 18px;
-            height: 18px;
-            accent-color: #667eea;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .loading.show {
-            display: block;
-        }
-
-        .spinner {
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-top: 4px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .message {
-            padding: 16px 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            display: none;
-            font-weight: 500;
-        }
-
-        .message.show {
-            display: block;
-        }
-
-        .message.success {
-            background: rgba(56, 239, 125, 0.15);
-            color: #38ef7d;
-            border: 1px solid rgba(56, 239, 125, 0.3);
-        }
-
-        .message.error {
-            background: rgba(255, 107, 107, 0.15);
-            color: #ff6b6b;
-            border: 1px solid rgba(255, 107, 107, 0.3);
-        }
-
-        .file-list {
-            list-style: none;
-        }
-
-        .file-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 18px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            margin-bottom: 10px;
-            transition: background 0.2s;
-        }
-
-        .file-item:hover {
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .file-item a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .file-item a:hover {
-            text-decoration: underline;
-        }
-
-        .file-size {
-            color: #888;
-            font-size: 0.9rem;
-        }
-
-        .help-text {
-            font-size: 0.85rem;
-            color: #666;
-            margin-top: 6px;
-        }
-
-        /* Cookies 上传区域 */
-        .upload-area {
-            border: 2px dashed rgba(102, 126, 234, 0.3);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--purple-primary);
             cursor: pointer;
-            transition: all 0.3s;
-            margin-bottom: 16px;
         }
 
-        .upload-area:hover {
-            border-color: #667eea;
-            background: rgba(102, 126, 234, 0.05);
-        }
-
-        .upload-area.dragover {
-            border-color: #667eea;
-            background: rgba(102, 126, 234, 0.1);
-        }
-
-        .upload-icon {
-            font-size: 2.5rem;
-            margin-bottom: 12px;
-        }
-
-        .cookies-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .cookie-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: rgba(102, 126, 234, 0.2);
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-
-        .cookie-tag.selected {
-            background: rgba(102, 126, 234, 0.5);
-            border: 1px solid #667eea;
-        }
-
-        /* 终端输出 */
+        /* 终端 - 保持暗色 */
         .terminal {
-            background: #0d1117;
-            border-radius: 12px;
+            background: #1a1028;
+            border-radius: var(--card-radius);
             overflow: hidden;
-            margin-top: 16px;
+            border: 1px solid rgba(111, 66, 193, 0.2);
         }
 
         .terminal-header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             padding: 12px 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .terminal-header span {
-            font-size: 0.9rem;
-            color: #888;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
         .terminal-dots {
             display: flex;
-            gap: 6px;
+            gap: 8px;
         }
 
         .terminal-dots span {
@@ -508,71 +641,59 @@
             border-radius: 50%;
         }
 
-        .terminal-dots span:nth-child(1) { background: #ff5f56; }
-        .terminal-dots span:nth-child(2) { background: #ffbd2e; }
-        .terminal-dots span:nth-child(3) { background: #27c93f; }
+        .terminal-dots span:nth-child(1) { background: #ff5f57; }
+        .terminal-dots span:nth-child(2) { background: #febc2e; }
+        .terminal-dots span:nth-child(3) { background: #28c840; }
+
+        .terminal-header span:last-child {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+        }
 
         .terminal-body {
             padding: 16px;
             max-height: 400px;
             overflow-y: auto;
             font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-            font-size: 0.85rem;
-            line-height: 1.6;
+            font-size: 0.82rem;
+            line-height: 1.7;
         }
 
         .terminal-line {
-            margin-bottom: 4px;
             word-break: break-all;
+            margin-bottom: 2px;
         }
 
-        .terminal-line.info {
-            color: #58a6ff;
-        }
+        .terminal-line.info { color: #79b8ff; }
+        .terminal-line.success { color: #56d364; }
+        .terminal-line.error { color: #f85149; }
+        .terminal-line.warning { color: #d29922; }
+        .terminal-line.progress { color: #8b949e; }
 
-        .terminal-line.success {
-            color: #3fb950;
-        }
-
-        .terminal-line.error {
-            color: #f85149;
-        }
-
-        .terminal-line.warning {
-            color: #d29922;
-        }
-
-        .terminal-line.progress {
-            color: #8b949e;
-        }
-
+        /* 进度条 */
         .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            height: 6px;
+            background: var(--card-bg-warm2);
+            border-radius: 3px;
+            margin-top: 16px;
             overflow: hidden;
-            margin-top: 12px;
         }
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            border-radius: 4px;
-            transition: width 0.3s;
+            background: var(--gradient-hero);
+            border-radius: 3px;
             width: 0%;
+            transition: width 0.3s ease;
         }
 
-        /* 播放列表样式 */
+        /* 播放列表 */
         .playlist-header {
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .playlist-header p {
-            color: #888;
-            font-size: 1rem;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-soft);
+            margin-bottom: 16px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
         }
 
         .playlist-entries {
@@ -583,28 +704,38 @@
         .playlist-item {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 12px 16px;
-            border-radius: 8px;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--card-radius);
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all var(--transition-base);
+            border: 1px solid transparent;
         }
 
         .playlist-item:hover {
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--card-bg-warm);
         }
 
         .playlist-item.selected {
-            background: rgba(102, 126, 234, 0.15);
-            border: 1px solid rgba(102, 126, 234, 0.3);
+            background: var(--card-bg-warm2);
+            border-color: rgba(111, 66, 193, 0.3);
+        }
+
+        .playlist-item-index {
+            width: 30px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            flex-shrink: 0;
         }
 
         .playlist-item-thumb {
             width: 120px;
             height: 68px;
-            border-radius: 6px;
+            border-radius: 4px;
             overflow: hidden;
             flex-shrink: 0;
+            background: var(--card-bg-warm);
         }
 
         .playlist-item-thumb img {
@@ -619,47 +750,128 @@
         }
 
         .playlist-item-title {
-            font-size: 0.95rem;
-            color: #fff;
-            margin-bottom: 4px;
+            font-size: 0.9rem;
+            color: var(--text-ink);
+            white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            white-space: nowrap;
+            margin-bottom: 4px;
         }
 
         .playlist-item-duration {
-            font-size: 0.85rem;
-            color: #888;
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
 
-        .playlist-item-index {
-            width: 30px;
+        /* Cookies 上传 */
+        .upload-area {
+            border: 2px dashed var(--border-soft);
+            border-radius: var(--card-radius);
+            padding: 32px;
             text-align: center;
-            color: #666;
-            font-size: 0.9rem;
-            flex-shrink: 0;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            background: var(--card-bg-warm3);
         }
 
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--purple-primary);
+            background: var(--card-bg-warm2);
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: var(--text-body);
+            font-size: 0.9rem;
+        }
+
+        .cookies-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cookie-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 14px;
+            background: var(--card-bg-warm2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            color: var(--text-body);
+        }
+
+        .cookie-tag:hover {
+            border-color: rgba(111, 66, 193, 0.4);
+        }
+
+        .cookie-tag.selected {
+            background: rgba(111, 66, 193, 0.12);
+            border-color: var(--purple-primary);
+            color: var(--purple-primary);
+            font-weight: 500;
+        }
+
+        /* 文件列表 */
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--card-bg-warm3);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--card-radius);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .file-item a {
+            color: var(--purple-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .file-item a:hover {
+            text-decoration: underline;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* 页脚 */
         footer {
             text-align: center;
-            margin-top: 60px;
-            color: #555;
-            font-size: 0.85rem;
-            padding-bottom: 20px;
+            padding: 40px 0 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
         }
 
         .footer-links {
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         .footer-links a {
-            color: #667eea;
+            color: var(--purple-primary);
             text-decoration: none;
-            transition: color 0.3s;
+            font-weight: 500;
         }
 
         .footer-links a:hover {
-            color: #8b9cf7;
             text-decoration: underline;
         }
 
@@ -668,111 +880,24 @@
             margin-right: 4px;
         }
 
-        /* 状态栏样式 */
-        .status-bar {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 16px 24px;
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
+        /* 滚动入场动画 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
 
-        .status-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        .status-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .status-dot.online {
-            background: #38ef7d;
-            box-shadow: 0 0 10px rgba(56, 239, 125, 0.5);
-        }
-
-        .status-dot.offline {
-            background: #ff6b6b;
-            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
-        }
-
-        .status-text {
-            font-size: 0.9rem;
-        }
-
-        .status-text strong {
-            color: #fff;
-        }
-
-        .status-meta {
-            display: flex;
-            gap: 20px;
-            font-size: 0.85rem;
-            color: #888;
-        }
-
-        .status-meta span {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .status-error {
-            color: #ff6b6b;
-            font-size: 0.9rem;
-            margin-top: 8px;
-        }
-
-        .status-suggestion {
-            color: #d29922;
-            font-size: 0.85rem;
-            margin-top: 4px;
-        }
-
-        /* 语言切换按钮 */
-        .lang-switch {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            display: flex;
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 4px;
-            z-index: 1000;
-        }
-
-        .lang-btn {
-            padding: 8px 12px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            background: transparent;
-            color: #888;
-            transition: all 0.3s;
-        }
-
-        .lang-btn:hover {
-            color: #fff;
-        }
-
-        .lang-btn.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff;
-        }
-
+        /* 响应式 */
         @media (max-width: 768px) {
+            .hero {
+                padding: 60px 0 40px;
+            }
+
             .form-row {
                 grid-template-columns: 1fr;
             }
@@ -787,26 +912,45 @@
 
             .tabs {
                 flex-wrap: nowrap;
-                overflow-x: auto;
+            }
+
+            .status-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
             }
         }
     </style>
 </head>
 <body>
-    <!-- 语言切换 -->
+    <!-- 语言切换 + 主题切换 -->
     <div class="lang-switch">
         <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
         <button class="lang-btn" onclick="switchLang('en')">EN</button>
+        <span class="switch-divider"></span>
+        <button class="lang-btn theme-btn" id="themeToggle" onclick="toggleTheme()" title="切换主题">🌙</button>
     </div>
 
-    <div class="container">
-        <header>
-            <h1 data-i18n="title">yt-dlp Web 下载器</h1>
-            <p class="subtitle" data-i18n="subtitle">支持 YouTube 等上千个网站的视频下载</p>
-        </header>
+    <!-- Hero 区域 -->
+    <section class="hero">
+        <div class="container">
+            <header>
+                <h1 data-i18n="title">yt-dlp Web 下载器</h1>
+                <p class="subtitle" data-i18n="subtitle">支持 YouTube 等上千个网站的视频下载</p>
+            </header>
+        </div>
+    </section>
 
+    <div class="container">
         <!-- 状态栏 -->
-        <div class="status-bar" id="statusBar">
+        <div class="status-bar reveal" id="statusBar">
             <div class="status-info">
                 <div class="status-dot" id="statusDot"></div>
                 <div class="status-text" id="statusText" data-i18n="status_checking">检查中...</div>
@@ -815,7 +959,7 @@
         </div>
 
         <!-- URL 输入区域 -->
-        <div class="card">
+        <div class="card reveal">
             <h2 data-i18n="video_link">视频链接</h2>
             <div class="form-group">
                 <input type="text" id="videoUrl" placeholder="请输入视频链接，例如 https://www.youtube.com/watch?v=...">
@@ -829,7 +973,7 @@
         </div>
 
         <!-- 选项设置 -->
-        <div class="card">
+        <div class="card reveal">
             <h2 data-i18n="download_options">下载选项</h2>
 
             <div class="tabs">
@@ -914,7 +1058,7 @@
                 <div class="form-group">
                     <label data-i18n="label_cookies_list">已上传的 Cookies 文件</label>
                     <div class="cookies-list" id="cookiesList">
-                        <span style="color: #666;" data-i18n="no_cookies">暂无 cookies 文件</span>
+                        <span style="color: var(--text-muted);" data-i18n="no_cookies">暂无 cookies 文件</span>
                     </div>
                 </div>
 
@@ -1073,7 +1217,7 @@
         <div class="message" id="message"></div>
 
         <!-- 视频信息 -->
-        <div class="card video-info" id="videoInfo">
+        <div class="card video-info reveal" id="videoInfo">
             <h2 data-i18n="video_details">视频详情</h2>
             <div class="video-header">
                 <div class="video-thumbnail" id="thumbnailContainer"></div>
@@ -1090,7 +1234,7 @@
         </div>
 
         <!-- 播放列表 -->
-        <div class="card" id="playlistSection" style="display: none;">
+        <div class="card reveal" id="playlistSection" style="display: none;">
             <h2 data-i18n="label_playlist">播放列表</h2>
             <div class="playlist-header">
                 <p id="playlistInfo"></p>
@@ -1100,7 +1244,7 @@
         </div>
 
         <!-- 格式选择 -->
-        <div class="card" id="formatSection" style="display: none;">
+        <div class="card reveal" id="formatSection" style="display: none;">
             <h2 data-i18n="select_format">选择格式</h2>
             <table class="format-table">
                 <thead>
@@ -1119,7 +1263,7 @@
         </div>
 
         <!-- 命令行输出 -->
-        <div class="card" id="terminalSection" style="display: none;">
+        <div class="card reveal" id="terminalSection" style="display: none;">
             <h2 data-i18n="label_terminal">命令行输出</h2>
             <div class="terminal">
                 <div class="terminal-header">
@@ -1140,7 +1284,7 @@
         </div>
 
         <!-- 已下载文件 -->
-        <div class="card">
+        <div class="card reveal">
             <h2 data-i18n="label_downloaded">已下载文件</h2>
             <ul class="file-list" id="fileList">
                 <li class="file-item" data-i18n="no_files">暂无下载文件</li>
@@ -1584,16 +1728,16 @@
 
                     // JavaScript 运行时状态
                     if (ytDlpStatus.js_runtime) {
-                        metaHtml += `<span style="color: #38ef7d;">JS: ${ytDlpStatus.js_runtime}</span>`;
+                        metaHtml += `<span style="color: var(--success);">JS: ${ytDlpStatus.js_runtime}</span>`;
                     } else {
-                        metaHtml += `<span style="color: #d29922;">JS: 未安装</span>`;
+                        metaHtml += `<span style="color: var(--warning);">JS: 未安装</span>`;
                     }
 
                     // ffmpeg 状态
                     if (ytDlpStatus.ffmpeg) {
-                        metaHtml += `<span style="color: #38ef7d;">FFmpeg: 已安装</span>`;
+                        metaHtml += `<span style="color: var(--success);">FFmpeg: 已安装</span>`;
                     } else {
-                        metaHtml += `<span style="color: #d29922;">FFmpeg: 未安装</span>`;
+                        metaHtml += `<span style="color: var(--warning);">FFmpeg: 未安装</span>`;
                     }
 
                     statusMeta.innerHTML = metaHtml;
@@ -1769,7 +1913,7 @@
                         </span>
                     `).join('');
                 } else {
-                    cookiesList.innerHTML = '<span style="color: #666;">暂无 cookies 文件</span>';
+                    cookiesList.innerHTML = '<span style="color: var(--text-muted);">暂无 cookies 文件</span>';
                 }
             } catch (error) {
                 console.error('加载 cookies 列表失败:', error);
@@ -2232,15 +2376,47 @@
             }
         }
 
+        function initTheme() {
+            const saved = localStorage.getItem('yt-dlp-theme');
+            const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (preferDark ? 'dark' : 'light');
+            applyTheme(theme);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('yt-dlp-theme', theme);
+            document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
         window.onload = function() {
+            initTheme();
+
             // 初始化语言
             switchLang(currentLang);
 
-            loadProxy();  // 先加载代理设置
+            loadProxy();
             checkStatus();
-            checkActiveDownload();  // 检查是否有活跃的下载任务
+            checkActiveDownload();
             loadDownloadedFiles();
             loadCookiesList();
+
+            // 滚动入场动画
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
         };
 
         document.getElementById('videoUrl').addEventListener('keypress', function(e) {

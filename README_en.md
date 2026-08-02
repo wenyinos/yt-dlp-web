@@ -14,7 +14,8 @@ A web-based interface for yt-dlp, supporting video downloads from YouTube and 10
 - Playlist support with video selection
 - Download management with cancel support
 - Real-time download progress in terminal style
-- Dark theme modern UI
+- Light/Dark dual theme (follows system preference, manual toggle auto-saved)
+- Purple gradient hero header + pill-shaped button design
 
 ### Network Settings
 - HTTP/HTTPS/SOCKS5 proxy support (auto-saved)
