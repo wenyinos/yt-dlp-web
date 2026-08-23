@@ -74,7 +74,9 @@ For the full list of supported sites, see [Supported Sites](docs/supportedsites.
 
 ### 1. yt-dlp Executable
 
-Place the yt-dlp executable in the project root directory:
+Prefer a yt-dlp already installed in the system PATH (e.g. via `pip install`
+or a package manager); if not found in PATH, the project root directory is
+searched by the following filenames:
 
 | Filename | Platform |
 |----------|----------|

@@ -78,18 +78,18 @@ def find_yt_dlp():
     """查找 yt-dlp 可执行文件"""
     global YT_DLP_PATH, YT_DLP_VERSION
 
-    # 1. 先在项目目录下查找
+    # 1. 先在 PATH 中查找（优先使用系统安装的 yt-dlp）
     for name in YT_DLP_NAMES:
-        path = os.path.join(BASE_DIR, name)
-        if os.path.isfile(path) and os.access(path, os.X_OK):
+        path = shutil.which(name)
+        if path:
             YT_DLP_PATH = path
             break
 
-    # 2. 如果项目目录下没找到，在 PATH 中查找
+    # 2. 如果 PATH 中没找到，在项目目录下查找
     if not YT_DLP_PATH:
         for name in YT_DLP_NAMES:
-            path = shutil.which(name)
-            if path:
+            path = os.path.join(BASE_DIR, name)
+            if os.path.isfile(path) and os.access(path, os.X_OK):
                 YT_DLP_PATH = path
                 break
 

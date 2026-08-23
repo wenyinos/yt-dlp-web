@@ -27,7 +27,7 @@ python app.py
 
 **后端 (`app.py`)**
 - Flask 单文件应用，路由 + 业务逻辑全在一起
-- 启动时自动检测 yt-dlp 可执行文件（优先项目目录，其次 PATH）、JS 运行时（deno/node/bun/qjs）、ffmpeg
+- 启动时自动检测 yt-dlp 可执行文件（优先 PATH，其次项目目录）、JS 运行时（deno/node/bun/qjs）、ffmpeg
 - 下载任务通过 `threading.Thread` + `subprocess.Popen` 在后台执行，用 `queue.Queue` 传递日志
 - 实时进度通过 SSE（Server-Sent Events）推送到前端
 - 任务状态持久化到 `tasks.json`，支持页面刷新后恢复下载进度
