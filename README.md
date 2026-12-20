@@ -157,7 +157,7 @@ yt-dlp-web/
 ├── start-mac.sh        # macOS 启动脚本
 ├── start.bat           # Windows 启动脚本
 ├── requirements.txt    # Python 依赖
-├── LICENSE             # MIT 许可证
+├── LICENSE             # MITNC-1.0 许可证
 ├── yt-dlp_linux        # yt-dlp 可执行文件（需用户下载）
 ├── templates/
 │   └── index.html      # 前端（支持 i18n）
@@ -178,7 +178,7 @@ yt-dlp-web/
 
 ## 许可证
 
-MIT 许可证 - 详见 [LICENSE](LICENSE)
+MITNC-1.0（[MIT + NO CLAUDE License](https://github.com/the-shop/mitnc)） - 详见 [LICENSE](LICENSE)
 
 ## 贡献
 
