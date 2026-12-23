@@ -21,9 +21,9 @@
   `pytest` 存在；验证改动靠手动启动 + 端到端走一遍下载流程。
 - **唯一 Python 依赖是 `flask==3.0.0`**（见 `requirements.txt`）。不要引入
   新依赖，Flask 已自带 Werkzeug（`secure_filename` 等可直接用）。
-- **`./start.sh` 是首选启动方式**：自动建 `venv/`、装依赖、给
-  `yt-dlp_linux*` 加执行权限。手动启动需 `source venv/bin/activate` 后
-  `python app.py`，否则会用系统 Python 缺 Flask。
+- **`./start.sh` 是首选启动方式**：用 `uv` 自动建 `venv/`、装依赖、给
+  `yt-dlp_linux*` 加执行权限。手动启动需 `uv venv venv`、`source venv/bin/activate`、
+  `uv pip install -r requirements.txt` 后 `python app.py`，否则会用系统 Python 缺 Flask。
 - **debug 模式默认开启，监听 `0.0.0.0:5000`**（见 `app.py` 末尾）。改代码
   会触发 reloader，后台下载线程状态不跨重载保留。
 - **Cookies 上传上限 16MB**（`app.config['MAX_CONTENT_LENGTH']`）。

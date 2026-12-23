@@ -15,9 +15,9 @@ yt-dlp-web 是一个基于 Flask 的 yt-dlp Web 界面，支持从 YouTube 等�
 start.bat           # Windows
 
 # 手动启动
-python3 -m venv venv
+uv venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 python app.py
 ```
 

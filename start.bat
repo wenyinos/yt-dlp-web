@@ -7,6 +7,17 @@ echo   yt-dlp Web 下载器
 echo ========================================
 echo.
 
+:: 检查 uv 是否安装
+where uv >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [错误] 未找到 uv，请先安装 uv
+    echo 安装方式: powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 ^| iex"
+    echo 或参考: https://docs.astral.sh/uv/getting-started/installation/
+    echo.
+    pause
+    exit /b 1
+)
+
 :: 检查 Python 是否安装
 python --version >nul 2>&1
 if %errorlevel% neq 0 (
@@ -35,10 +46,10 @@ if %errorlevel% neq 0 (
     echo.
 )
 
-:: 创建虚拟环境（如果不存在）
+:: 使用 uv 创建虚拟环境（如果不存在）
 if not exist "venv" (
-    echo [信息] 正在创建虚拟环境...
-    python -m venv venv
+    echo [信息] 正在使用 uv 创建虚拟环境...
+    uv venv venv
     if %errorlevel% neq 0 (
         echo [错误] 创建虚拟环境失败
         pause
@@ -51,7 +62,7 @@ echo [信息] 正在激活虚拟环境...
 call venv\Scripts\activate.bat
 
 echo [信息] 正在检查依赖...
-pip install -r requirements.txt -q
+uv pip install -r requirements.txt -q
 
 echo.
 echo ========================================

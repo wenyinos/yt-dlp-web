@@ -130,10 +130,12 @@ start.bat
 
 ### Option 2: Manual start
 
+Use [uv](https://docs.astral.sh/uv/) to create and manage the virtual environment:
+
 ```bash
-python3 -m venv venv
+uv venv venv
 source venv/bin/activate  # Linux/macOS
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 python app.py
 ```
 

@@ -129,10 +129,12 @@ start.bat
 
 ### 方法 2: 手动启动
 
+使用 [uv](https://docs.astral.sh/uv/) 创建并管理虚拟环境：
+
 ```bash
-python3 -m venv venv
+uv venv venv
 source venv/bin/activate  # Linux/macOS
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 python app.py
 ```
 

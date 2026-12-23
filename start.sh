@@ -8,10 +8,19 @@ echo "  yt-dlp Web 下载器"
 echo "========================================"
 echo ""
 
+# 检查 uv 是否安装
+if ! command -v uv &> /dev/null; then
+    echo "[错误] 未找到 uv，请先安装 uv"
+    echo "安装方式: curl -LsSf https://astral.sh/uv/install.sh | sh"
+    echo "或参考: https://docs.astral.sh/uv/getting-started/installation/"
+    echo ""
+    exit 1
+fi
+
 # 检查 Python 是否安装
 if ! command -v python3 &> /dev/null; then
     echo "[错误] 未找到 Python3，请先安装 Python 3.10+"
-    echo "Ubuntu/Debian: sudo apt install python3 python3-venv"
+    echo "Ubuntu/Debian: sudo apt install python3"
     echo "CentOS/RHEL: sudo yum install python3"
     echo ""
     exit 1
@@ -48,11 +57,10 @@ fi
 
 # 创建虚拟环境（如果不存在）
 if [ ! -d "venv" ]; then
-    echo "[信息] 正在创建虚拟环境..."
-    python3 -m venv venv
+    echo "[信息] 正在使用 uv 创建虚拟环境..."
+    uv venv venv
     if [ $? -ne 0 ]; then
         echo "[错误] 创建虚拟环境失败"
-        echo "请确保已安装 python3-venv: sudo apt install python3-venv"
         exit 1
     fi
 fi
@@ -63,7 +71,7 @@ source venv/bin/activate
 
 # 安装依赖
 echo "[信息] 正在检查依赖..."
-pip install -r requirements.txt -q
+uv pip install -r requirements.txt -q
 
 echo ""
 echo "========================================"
