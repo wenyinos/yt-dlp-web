@@ -78,18 +78,18 @@ def find_yt_dlp():
     """查找 yt-dlp 可执行文件"""
     global YT_DLP_PATH, YT_DLP_VERSION
 
-    # 1. 先在 PATH 中查找（优先使用系统安装的 yt-dlp）
+    # 1. 先在项目目录下查找（优先使用项目自带的 yt-dlp）
     for name in YT_DLP_NAMES:
-        path = shutil.which(name)
-        if path:
+        path = os.path.join(BASE_DIR, name)
+        if os.path.isfile(path) and os.access(path, os.X_OK):
             YT_DLP_PATH = path
             break
 
-    # 2. 如果 PATH 中没找到，在项目目录下查找
+    # 2. 如果项目目录中没找到，再在 PATH 中查找
     if not YT_DLP_PATH:
         for name in YT_DLP_NAMES:
-            path = os.path.join(BASE_DIR, name)
-            if os.path.isfile(path) and os.access(path, os.X_OK):
+            path = shutil.which(name)
+            if path:
                 YT_DLP_PATH = path
                 break
 
@@ -148,6 +148,7 @@ def build_cmd(args, options=None):
     # 自动添加 JavaScript 运行时（解决 YouTube n challenge 问题）
     if JS_RUNTIME:
         cmd.extend(['--js-runtimes', JS_RUNTIME])
+        cmd.extend(['--remote-components', 'ejs:github'])
 
     if options:
         # 网络选项

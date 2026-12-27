@@ -74,9 +74,9 @@ For the full list of supported sites, see [Supported Sites](docs/supportedsites.
 
 ### 1. yt-dlp Executable
 
-Prefer a yt-dlp already installed in the system PATH (e.g. via `pip install`
-or a package manager); if not found in PATH, the project root directory is
-searched by the following filenames:
+Prefer the yt-dlp in the project root directory (searched by the following
+filenames); if not found there, fall back to a yt-dlp installed in the system
+PATH (e.g. via `pip install` or a package manager):
 
 | Filename | Platform |
 |----------|----------|
@@ -90,13 +90,18 @@ searched by the following filenames:
 
 ### 2. JavaScript Runtime (Important)
 
-YouTube requires JavaScript runtime for verification:
+YouTube requires JavaScript runtime for verification (the app automatically
+passes `--remote-components ejs:github` to fetch the n-challenge solver
+script; requires yt-dlp 2026.12.12 or newer):
 
 | Runtime | Install |
 |---------|---------|
 | deno | https://deno.land/#installation |
 | node | https://nodejs.org/ |
 | bun | https://bun.sh/ |
+
+If you see `Sign in to confirm you're not a bot`, select a logged-in browser
+(e.g. Chrome) under "Load Cookies from Browser" in the web UI.
 
 ### 3. ffmpeg (Highly Recommended)
 
@@ -155,6 +160,7 @@ Visit **http://localhost:5000** after starting.
 
 ```
 yt-dlp-web/
+├── AGENTS.md           # AI coding agent guide
 ├── app.py              # Flask backend
 ├── start.sh            # Linux startup script
 ├── start-mac.sh        # macOS startup script

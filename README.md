@@ -74,8 +74,8 @@
 
 ### 1. yt-dlp 可执行文件
 
-优先使用系统 PATH 中已安装的 yt-dlp（如 `pip install` / 包管理器安装）；
-若 PATH 中没有，则从项目根目录按以下文件名查找：
+优先从项目根目录按以下文件名查找；若项目目录中没有，再使用系统 PATH 中
+已安装的 yt-dlp（如 `pip install` / 包管理器安装）：
 
 | 文件名 | 平台 |
 |--------|------|
@@ -89,13 +89,18 @@
 
 ### 2. JavaScript 运行时（重要）
 
-YouTube 需要 JavaScript 运行时来解决验证问题：
+YouTube 需要 JavaScript 运行时来解决验证问题（程序会自动追加
+`--remote-components ejs:github` 下载 n-challenge 求解脚本，要求 yt-dlp
+2026.12.12 及以上版本）：
 
 | 运行时 | 安装方式 |
 |--------|----------|
 | deno | https://deno.land/#installation |
 | node | https://nodejs.org/ |
 | bun | https://bun.sh/ |
+
+遇到 `Sign in to confirm you're not a bot` 时，在 Web 界面「从浏览器加载
+Cookies」中选择已登录的 Chrome 等浏览器。
 
 ### 3. ffmpeg（强烈推荐）
 
@@ -154,6 +159,7 @@ python app.py
 
 ```
 yt-dlp-web/
+├── AGENTS.md           # AI 编码代理指引
 ├── app.py              # Flask 后端
 ├── start.sh            # Linux 启动脚本
 ├── start-mac.sh        # macOS 启动脚本
